@@ -1,0 +1,138 @@
+-- Runs AlchemyTrainer against the fake client from rank 1 to 50.
+local NS = AlchemyTrainer
+FAKE.SetupPrices()
+-- ProvisioningTrainer loaded first (a stand-in): it created the shared registry.
+local provHeard
+TrainerSlash = { entries = { { name = "ProvisioningTrainer", words = { "prov", "provisioning" },
+    craftingType = CRAFTING_TYPE_PROVISIONING, slash = "/provtrain", handle = function(t) provHeard = t end } } }
+FAKE.Boot("AlchemyTrainer")
+check(SLASH_COMMANDS["/alchtrain"] ~= nil, "slash command registered")
+
+-- The shared command: /train, with both addons in it.
+eq(TrainerSlash.command, "/train", "/train installed")
+eq(#TrainerSlash.entries, 2, "both addons registered")
+SLASH_COMMANDS["/train"]("prov buy 30")
+eq(provHeard, "buy 30", "/train prov goes to provisioning")
+FAKE.printed = {}
+SLASH_COMMANDS["/train"]("plan")
+check(FAKE.printed[1] and FAKE.printed[1]:find("Which craft?", 1, true), "away from a station it asks which craft")
+FAKE.printed = {}
+SLASH_COMMANDS["/train"]("alch buy")
+check(FAKE.printed[1] and FAKE.printed[1]:find("To buy", 1, true), "/train alch buy shows the alchemy list")
+FAKE.station = CRAFTING_TYPE_ALCHEMY
+FAKE.printed = {}
+SLASH_COMMANDS["/train"]("buy")
+check(FAKE.printed[1] and FAKE.printed[1]:find("To buy", 1, true), "at an alchemy station, /train buy is alchemy's")
+FAKE.station = 0
+FAKE.printed = {}
+SLASH_COMMANDS["/alchtrain"]("help")
+check(FAKE.printed[1]:find("/alchtrain <command>, or /train alch <command>", 1, true), "help names both ways")
+FAKE.Fire(EVENT_PLAYER_ACTIVATED)
+check(not FAKE.printed[#FAKE.printed]:find("belongs to another addon", 1, true), "no notice when /train is ours")
+
+-- Every command runs without an error away from the station.
+for _, cmd in ipairs({ "plan", "buy", "info", "price", "set", "set ownedValue 1", "help", "start" }) do
+    SLASH_COMMANDS["/alchtrain"](cmd)
+end
+for _, msg in ipairs(FAKE.printed) do
+    check(not msg:find("Error"), "no error from a command: " .. msg)
+end
+-- The trimmed commands are gone: each shows the help instead.
+for _, cmd in ipairs({ "cost", "check", "xp", "dump", "dry", "target", "stop", "discover", "measure", "spend" }) do
+    FAKE.printed = {}
+    SLASH_COMMANDS["/alchtrain"](cmd)
+    check(FAKE.printed[1] and FAKE.printed[1]:find("Commands (", 1, true), cmd .. " is gone")
+end
+FAKE.printed = {}
+SLASH_COMMANDS["/alchtrain"]("help")
+eq(#FAKE.printed, 7, "help lists six commands under its title")
+
+local plan = NS.Game.BuildPlan()
+check(plan.complete, "a complete plan exists")
+local firstTotal = plan.totals.gold
+check(firstTotal > 0, "the plan costs something")
+-- Tiers 6-9 all give 20,000 XP, so ranks 6 and 7 (Cloud Mist, Star Dew) unlock nothing better.
+eq(plan.points.needed, 5, "five Solvent Proficiency ranks; the two that add no XP are kept")
+check(plan.totals.crafts >= 250 and plan.totals.crafts <= 260, "about 255 potions, as eso-hub's route (" .. plan.totals.crafts .. ")")
+
+local function buyShoppingList()
+    local p = NS.Game.BuildPlan()
+    for _, e in ipairs(p.shoppingList) do
+        if e.buy > 0 then FAKE.inventory[e.id] = (FAKE.inventory[e.id] or 0) + e.buy end
+    end
+end
+
+-- A new alchemist: no trait known, Laboratory Use owned (third reagent allowed).
+FAKE.bonus[NON_COMBAT_BONUS_ALCHEMY_THIRD_SLOT] = 1
+plan = NS.Game.BuildPlan()
+local planned = plan.discovery and #plan.discovery.result.chosen or 0
+check(planned > 0, "some discoveries pay with these prices (" .. planned .. ")")
+check(plan.discovery.result.rejected > 0, "and many do not")
+for _, c in ipairs(plan.discovery.result.chosen) do check(c.net > 0, "each planned discovery saves more than it costs") end
+local noted = false
+for _, n in ipairs(plan.notes) do if n:find("Trait discoveries", 1, true) then noted = true end end
+check(noted, "the plan summary mentions them")
+
+FAKE.station = CRAFTING_TYPE_ALCHEMY
+FAKE.Fire(EVENT_CRAFTING_STATION_INTERACT, CRAFTING_TYPE_ALCHEMY, false)
+-- A target rank: "start 10" levels to 10 and stops there, spending no point that unlocks at 10.
+FAKE.printed = {}
+SLASH_COMMANDS["/alchtrain"]("plan 10")
+local p10 = NS.Game.BuildPlan()
+eq(p10.segments[#p10.segments].toRank, 10, "plan stops at the target")
+local spentBefore = FAKE.spent or 0
+for _ = 1, 5 do
+    buyShoppingList()
+    SLASH_COMMANDS["/alchtrain"]("start 10")
+    FAKE.Drain()
+    if FAKE.Rank() >= 10 then break end
+end
+check(FAKE.Rank() >= 10 and FAKE.Rank() < 12, "stopped at the target (rank " .. FAKE.Rank() .. ")")
+local saidTarget = false
+for _, m in ipairs(FAKE.printed) do if m:find("reached rank 10, the target", 1, true) then saidTarget = true end end
+check(saidTarget, "says the target is reached")
+eq(FAKE.spent or 0, spentBefore + 1, "only the rank-1 point; the one unlocking at 10 waits")
+SLASH_COMMANDS["/alchtrain"]("start abc")
+check(FAKE.printed[#FAKE.printed]:find("takes a target rank", 1, true), "a bad target is explained")
+SLASH_COMMANDS["/alchtrain"]("plan 50")
+check(NS.targetRank == nil, "plan 50 clears it")
+
+local rounds = 0
+while FAKE.Rank() < 50 and rounds < 40 do
+    rounds = rounds + 1
+    buyShoppingList()
+    SLASH_COMMANDS["/alchtrain"]("start")
+    FAKE.Drain()
+end
+eq(FAKE.Rank(), 50, "reached rank 50")
+eq(FAKE.spent, 5, "spent the five useful points along the way")
+check(rounds <= 12, "few restocking rounds needed (" .. rounds .. ")")
+for _, msg in ipairs(FAKE.printed) do
+    check(not msg:find("Error"), "no error while levelling: " .. msg)
+end
+
+-- Discoveries were crafted (once each, with the top solvent) and the XP per trait was measured
+-- (the fake gives 12% of the solvent's XP; the addon's estimate is 10%).
+check((FAKE.discoveries or 0) >= planned * 2, "discovery crafts done (" .. tostring(FAKE.discoveries) .. " traits)")
+check(NS.settings.discovery.n and NS.settings.discovery.n > 0, "discovery measured")
+near(NS.settings.discovery.ratio or 0, 0.12, 0.005, "XP per trait measured as 12% of the solvent's XP")
+
+-- The XP the game predicted was learned for the solvents used.
+local measured = 0
+for _ in pairs(NS.settings.xp.samples) do measured = measured + 1 end
+check(measured >= 5, "XP learned for several solvents (" .. measured .. ")")
+check(NS.settings.xp.samples["s:23267"] or NS.settings.xp.samples["s:75362"], "tier 6 solvent used after rank 5")
+-- The last batch is cut short by the cap; it must not lower any value.
+for key, s in pairs(NS.settings.xp.samples) do
+    local id = tonumber(key:match("^s:(%d+)$"))
+    eq(NS.xpModel:GetMeasured(key), FAKE.SolventXp(id), "sample " .. key .. " is the full value")
+    check(not s.rank or s.rank < 50, "no sample from the batch that reached 50")
+end
+
+-- At the cap the runner says so and stops.
+FAKE.printed = {}
+SLASH_COMMANDS["/alchtrain"]("start")
+FAKE.Drain()
+local said = false
+for _, msg in ipairs(FAKE.printed) do if msg:find("maximum rank") then said = true end end
+check(said, "reports the cap")
