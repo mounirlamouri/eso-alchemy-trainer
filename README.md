@@ -15,6 +15,16 @@ An Elder Scrolls Online (PC) addon that levels Alchemy to 50 as cheaply as possi
 Part of the Trainer family with [Provisioning Trainer](https://github.com/mounirlamouri/eso-provisioning-trainer);
 they share the `/train` command.
 
+## Install
+Not on ESOUI yet. From GitHub, clone it with its submodule straight into your AddOns folder, under
+the addon's name:
+```
+cd "Documents/Elder Scrolls Online/live/AddOns"
+git clone --recurse-submodules https://github.com/mounirlamouri/eso-alchemy-trainer AlchemyTrainer
+```
+GitHub's "Download ZIP" leaves out the `core/` folder, so the addon would not load. To update:
+`git pull --recurse-submodules`.
+
 ## Commands
 `/alchtrain <command>`, or `/train alch <command>` (with only this Trainer installed, or at an
 alchemy station, `/train <command>`). If another addon already uses `/train`, this uses `/trainer`
@@ -53,7 +63,14 @@ worth about a tenth of an ordinary craft's cost, so only a few cheap pairs pay; 
 `set discover false` turns this off.
 
 ## Dependencies
-**LibPrice**. LibAlchemy is optional: a built-in reagent trait table is used without it.
+**LibPrice**, and at least one price addon for it to read: Tamriel Trade Centre, Master Merchant or
+Arkadius Trade Tools. Without prices the plan cannot compare reagents. LibAlchemy is optional: a
+built-in reagent trait table is used without it.
+
+## Limits
+- PC only; messages in English (prices and plans work in any language).
+- Settings are chat commands (`/alchtrain set`); there is no settings panel.
+- Trait discovery has not been tested in game yet; `set discover false` turns it off.
 
 ## Development
 The shared code is the [`core/` submodule](https://github.com/mounirlamouri/eso-trainer-core).
