@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lupa
+        run: python -m pip install lupa
+
+      - name: Lua tests and simulated levelling
+        run: python tests/run.py
+
+      - name: Fetch the game's UI source (esoui/esoui, live)
+        run: git clone --depth 1 --branch live https://github.com/esoui/esoui.git "${{ runner.temp }}/esoui"
+
+      - name: Every game global exists
+        run: python core/tools/check_api.py "${{ runner.temp }}/esoui"
+
+      - name: Release zip builds
+        run: python core/tools/build.py --zip
