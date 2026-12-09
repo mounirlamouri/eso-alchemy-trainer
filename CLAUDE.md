@@ -43,5 +43,4 @@ submodule pointer (and in the other addon repos).
 Verified in game (2026-12-01): levelling 20 -> 50, built-in XP, bonus detection, target rank,
 automatic and deferred skill points, rank 50 in plans, TTC-first prices, the plan window.
 Trait discovery is deliberately untested: the user will test it on a brand-new character.
-Before an ESOUI release: ship with `discover` off until tested, and give a character that never used
-an alchemy station a clear message (it currently says "skill data is not loaded yet").
+Before an ESOUI release: ship with `discover` off until tested.
