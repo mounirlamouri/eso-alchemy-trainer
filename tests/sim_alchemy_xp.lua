@@ -181,4 +181,18 @@ check(not printed("debug"), "set no longer lists debug")
 say("set spendPoints true")
 eq(NS.settings.spendPoints, true, "set spendPoints true")
 
+-- 11. Output also goes to LibDebugLogger (when installed), colour codes stripped, "%" kept as is.
+FAKE.logged = {}
+FAKE.SetBonus(true, 1, 0)
+say("info")
+local function logged(text)
+    for _, e in ipairs(FAKE.logged) do if e.text:find(text, 1, true) then return e end end
+end
+local bonusEntry = logged("ESO Plus +10%")
+check(bonusEntry ~= nil, "the bonus line is logged, with its % sign")
+eq(bonusEntry and bonusEntry.tag, "AlchemyTrainer", "under the addon's name")
+check(logged("Trait discoveries:") ~= nil, "the info window is logged too")
+check(not logged("|c"), "colour codes stripped")
+FAKE.SetBonus(false, 1, 0)
+
 for _, m in ipairs(FAKE.printed) do check(not m:find("Error"), "no error: " .. m) end

@@ -6,7 +6,7 @@
 ## Description: Levels Alchemy to 50 the cheapest way: plans every solvent breakpoint, prices ingredients with LibPrice, crafts at the station and spends the skill points.
 ## SavedVariables: AlchemyTrainer_SV
 ## DependsOn: LibPrice>=70530
-## OptionalDependsOn: LibAlchemy
+## OptionalDependsOn: LibDebugLogger LibAlchemy
 
 Namespace.lua
 core/Core.lua
