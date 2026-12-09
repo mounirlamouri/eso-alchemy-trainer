@@ -15,6 +15,11 @@ py -3 core/tools/import_xp.py        # compare saved XP samples with XpDefaults.
 A core change: commit it in eso-trainer-core, then `git -C core pull` here and commit the new
 submodule pointer (and in the other addon repos).
 
+## Commands (players)
+`/alchtrain` or the shared `/train` (`/train alch ...`): plan [rank], buy [rank], start [rank], info,
+price, set. Settings: spendPoints, autoStart, ownedValue, batchSize, minFreeSlots, maxUnitPrice,
+usePotions, usePoisons. Keybind: start/stop.
+
 ## Rules
 - `Namespace.lua` sets `TrainerCore_Target`; `Main.lua` clears it. Manifest order matters; the test
   harness and the build read the manifest, so there is no second file list.
@@ -47,7 +52,19 @@ Verified in game (2026-12-01): levelling 20 -> 50, built-in XP, bonus detection,
 automatic and deferred skill points, rank 50 in plans, TTC-first prices, the plan window.
 Verified on a new character (2026-12-08): trait order read right (0 of 152 known), ESO+ detected,
 plan from rank 1, discovery XP (flat 150 base per trait).
+Optional dependencies, on purpose: LibAlchemy (only for reagents newer than `Data.lua`; the user
+chose to keep it) and LibDebugLogger (logging).
 Published on ESOUI 2026-12-09 as 0.1.0 (TradeSkill Mods, id 5194, pending moderator approval at
 upload): https://www.esoui.com/downloads/info5194-AlchemyTrainer.html. The page text is
 `docs/esoui-description.txt`; updates go through the "Update Addon/File" form with a new zip from
 `py -3 core/tools/build.py --zip` (bump `## Version` and `## AddOnVersion` first).
+Pending (2026-12-09): the README link to the ESOUI page and the description commits are local only;
+the user asked to push them once ESOUI approves the addon (`*Pending` in the author list
+https://www.esoui.com/downloads/author-85052.html).
+
+## Releasing an update on ESOUI
+1. Bump `## Version` and `## AddOnVersion` in `AlchemyTrainer.txt`; check `## APIVersion`.
+2. `py -3 tests/run.py`, `py -3 core/tools/check_api.py`, `py -3 core/tools/build.py --zip`.
+3. ESOUI "Upload & Update" > "Update Addon/File": the zip, version, change log; the page text lives
+   in `docs/esoui-description.txt`. The terms checkbox must be really clicked: set by script, its
+   hidden `certify` field stays empty and the form refuses with an alert. Uploads wait for a moderator.
