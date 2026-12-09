@@ -25,7 +25,6 @@ core/Commands.lua
 Data.lua
 XpDefaults.lua
 Logic/Candidates.lua
-Logic/Discovery.lua
 Game.lua
 Main.lua
 bindings.xml

@@ -35,12 +35,12 @@ and says so once after login.
 | `plan [rank]` | the plan rank by rank, its cost, and what to check before starting (gold carried, bag space, price sources), in a window; totals in chat. A rank sets where plans and `start` stop for this session; `plan 50` resets it |
 | `buy [rank]` | shopping list: what to buy and what comes from your stock |
 | `start [rank]` | level up at the station, stopping at `rank` if given (also a keybind: Controls → Alchemy Trainer). Leaving the station stops it |
-| `info` | your inspiration bonus and where it comes from, XP per solvent, which trait discoveries pay and why, and what the game reports |
+| `info` | your inspiration bonus and where it comes from, XP per solvent and per trait learned, the traits you know, and what the game reports |
 | `price` | list price overrides; `price <item>` shows the price used and its source; `price <item> <gold>` sets one, `price <item> clear` removes it, `price clear` removes them all |
 | `set [name value]` | settings (no arguments lists them) |
 
 Settings: `spendPoints` (default true), `autoStart`, `ownedValue 0..1`, `batchSize`, `minFreeSlots`,
-`maxUnitPrice`, `usePotions`, `usePoisons`, `discover`.
+`maxUnitPrice`, `usePotions`, `usePoisons`.
 
 ## Where the XP values come from
 The base XP per craft is built in (`XpDefaults.lua`), from published community tables checked
@@ -54,13 +54,11 @@ to 30%). An event bonus (Zeal of Zenithar) cannot be read; if your crafts give m
 the bonus, and beat the built-in values.
 
 ## Trait discoveries
-A craft that teaches a reagent trait gives extra XP: about 10% of the solvent's XP per trait learned
-(no source publishes it; that figure fits the checkpoints of a published discovery walkthrough, and
-the addon measures it on your first discovery). A discovery replaces one ordinary craft, so it costs
-only the difference in reagents, and its extra XP saves crafts at the end of the levelling. The plan
-does one only when that saving is larger than the extra reagents. With typical prices a trait is
-worth about a tenth of an ordinary craft's cost, so only a few cheap pairs pay; `info` lists them.
-`set discover false` turns this off.
+A craft whose reagents share a trait your character does not know yet teaches it, and gives a flat
+150 XP per trait learned (165 with ESO Plus), whatever the solvent: measured in game. The plan
+counts these for the pairs it uses, once per reagent trait and only for traits this character does
+not know, so it needs a few crafts fewer. A trait is worth too little gold to buy reagents just to
+learn it, so the addon never crafts a pair only for its traits.
 
 ## Dependencies
 **LibPrice**, and at least one price addon for it to read: Tamriel Trade Centre, Master Merchant or
@@ -70,7 +68,6 @@ built-in reagent trait table is used without it.
 ## Limits
 - PC only; messages in English (prices and plans work in any language).
 - Settings are chat commands (`/alchtrain set`); there is no settings panel.
-- Trait discovery has not been tested in game yet; `set discover false` turns it off.
 
 ## Development
 The shared code is the [`core/` submodule](https://github.com/mounirlamouri/eso-trainer-core).

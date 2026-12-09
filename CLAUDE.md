@@ -34,13 +34,16 @@ submodule pointer (and in the other addon repos).
 - `Data.REAGENTS` is in the game's trait order (`GetItemLinkReagentTraitInfo(link, i)`), taken from
   LazyAlchemyLearner's game dump; LibAlchemy's order differs for 7 reagents, so LibAlchemy is used for
   trait sets only. `/alchtrain info` checks the order on an English client.
-- Trait discovery XP = `Discovery.DEFAULT_RATIO` (10%) x the solvent's XP per trait learned: fitted to
-  Sunshine Daydream's walkthrough checkpoints (`tests/alchemy_test.lua` re-derives it), then measured
-  from `EVENT_SKILL_XP_UPDATE` (PROGRESS_REASON_TRADESKILL_TRAIT), or from inspiration above the
-  ordinary value if the game folds it in.
+- Trait discovery XP is a flat 150 base per trait learned (`Candidates.DISCOVERY_XP`), whatever the
+  solvent: measured by the user 2026-12-08 on a new ESO+ character (Ichor: 2 traits +330, 4 traits
+  +660; Grease: 2 traits +330). The 10%-of-solvent model fitted to Sunshine Daydream's walkthrough was
+  wrong and the discovery planner built on it was removed. Now each planned pair carries planner
+  `bonuses`, one per (reagent, trait) it would teach this character (`Candidates.Learns` over the
+  known traits), earned once. Measured again from any craft that teaches traits: trait progress
+  (`EVENT_SKILL_XP_UPDATE`, PROGRESS_REASON_TRADESKILL_TRAIT) or inspiration above the ordinary value.
 
 ## Status
 Verified in game (2026-12-01): levelling 20 -> 50, built-in XP, bonus detection, target rank,
 automatic and deferred skill points, rank 50 in plans, TTC-first prices, the plan window.
-Trait discovery is deliberately untested: the user will test it on a brand-new character.
-Before an ESOUI release: ship with `discover` off until tested.
+Verified on a new character (2026-12-08): trait order read right (0 of 152 known), ESO+ detected,
+plan from rank 1, discovery XP (flat 150 base per trait).

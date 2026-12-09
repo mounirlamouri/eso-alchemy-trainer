@@ -100,116 +100,11 @@ function Game.KnownTraits()
     return known
 end
 
-local function traitName(t) return (t:gsub("(%l)(%u)", "%1 %2")) end
-
--- XP per trait discovered as a share of the solvent's ordinary XP: measured, else the estimate.
-function Game.DiscoveryRatio()
+-- XP one trait learned gives, before inspiration bonuses: measured on this account, else built in.
+function Game.DiscoveryXp()
     local d = NS.settings.discovery
-    if d and d.n and d.n > 0 and d.ratio then return d.ratio, "measured over " .. d.n .. " discovery craft(s)" end
-    return NS.Discovery.DEFAULT_RATIO, "estimated from a published discovery walkthrough"
-end
-
-local discoveryCache = {}
-
--- Discoveries worth doing for this plan: { segmentIndex, segment, step, solvent, xpPerTrait,
--- goldPerXp, replacedCost, allowTriples, result = Discovery.Plan(...) }, or nil.
-local function planDiscoveries(plan, prices, owned)
-    if not NS.settings.discover then return nil end
-    -- The discoveries go where an ordinary craft gives the most XP (the bonus is a share of it).
-    local bestIndex, bestStep
-    for i, seg in ipairs(plan.segments) do
-        for _, step in ipairs(seg.steps) do
-            if not bestStep or step.candidate.xp > bestStep.candidate.xp then bestIndex, bestStep = i, step end
-        end
-    end
-    if not bestStep then return nil end
-    -- Gold per XP at the very end: that is where the bonus XP saves crafts.
-    local lastSeg = plan.segments[#plan.segments]
-    local lastStep = lastSeg and lastSeg.steps[#lastSeg.steps]
-    if not lastStep or lastStep.xp <= 0 then return nil end
-    local goldPerXp = (lastStep.gold + lastStep.value) / lastStep.xp
-
-    local ownedValue = NS.settings.ownedValue or 1
-    local unitCost = {}
-    for id in pairs(Data.REAGENTS) do
-        local p = prices[id]
-        if p then unitCost[id] = ((owned[id] or 0) > 0) and p * ownedValue or p end
-    end
-    local replaced = 0
-    for _, id in ipairs(bestStep.candidate.reagents) do replaced = replaced + (unitCost[id] or prices[id] or 0) end
-    local ratio = Game.DiscoveryRatio()
-    local xpPerTrait = ratio * bestStep.candidate.xp
-    local allowTriples = (GetNonCombatBonus(NON_COMBAT_BONUS_ALCHEMY_THIRD_SLOT) or 0) > 0
-    local known = Game.KnownTraits()
-    local knownCount, costSum = 0, 0
-    for _, set in pairs(known) do for _ in pairs(set) do knownCount = knownCount + 1 end end
-    -- The plan's own crafts teach their pair's shared traits on the first craft, for free.
-    local byPlan = 0
-    for _, seg in ipairs(plan.segments) do
-        for _, step in ipairs(seg.steps) do
-            for _, l in ipairs(NS.Discovery.Learns(step.candidate.reagents, Data.REAGENTS, known, Data.OPPOSITES)) do
-                known[l.id] = known[l.id] or {}
-                if not known[l.id][l.trait] then known[l.id][l.trait] = true byPlan = byPlan + 1 end
-            end
-        end
-    end
-    for _, c in pairs(unitCost) do costSum = costSum + c end
-    local key = table.concat({ knownCount, byPlan, bestStep.candidate.solvent, math.floor(xpPerTrait),
-        math.floor(goldPerXp * 1e5), math.floor(replaced), tostring(allowTriples), math.floor(costSum),
-        tostring(NS.settings.maxUnitPrice) }, ":")
-    local result = discoveryCache[key]
-    if not result then
-        result = NS.Discovery.Plan({
-            traits = Data.REAGENTS, known = known, opposites = Data.OPPOSITES, unitCost = unitCost,
-            replacedCost = replaced, xpPerTrait = xpPerTrait, goldPerXp = goldPerXp,
-            allowTriples = allowTriples, maxUnitCost = NS.settings.maxUnitPrice,
-        })
-        discoveryCache = { [key] = result } -- keep only the latest
-    end
-    return {
-        segmentIndex = bestIndex, segment = plan.segments[bestIndex], step = bestStep,
-        solvent = bestStep.candidate.solvent, xpPerTrait = xpPerTrait, goldPerXp = goldPerXp,
-        replacedCost = replaced, allowTriples = allowTriples, known = knownCount, byPlan = byPlan, result = result,
-    }
-end
-
-local function comboText(reagents)
-    local out = {}
-    for _, id in ipairs(reagents) do out[#out + 1] = Core.ItemName(id) end
-    return table.concat(out, " + ")
-end
-
--- Adds the chosen discoveries' reagents to the plan's shopping list and a note to its summary.
-local function attachDiscoveries(plan, d, owned)
-    plan.discovery = d
-    plan.notes = plan.notes or {}
-    if not d then return end
-    local r = d.result
-    if #r.chosen == 0 then
-        if r.rejected > 0 then
-            plan.notes[#plan.notes + 1] = string.format("No trait discovery pays for itself (%s info explains).", NS.slash)
-        end
-        return
-    end
-    local traits = 0
-    local byId = {}
-    for _, e in ipairs(plan.shoppingList or {}) do byId[e.id] = e end
-    for _, c in ipairs(r.chosen) do
-        traits = traits + #c.learns
-        for _, id in ipairs(c.reagents) do
-            local e = byId[id]
-            if not e then
-                e = { id = id, buy = 0, owned = 0, price = NS.Prices.Get(id) }
-                byId[id] = e
-                plan.shoppingList[#plan.shoppingList + 1] = e
-            end
-            if (owned[id] or 0) - e.owned > 0 then e.owned = e.owned + 1 else e.buy = e.buy + 1 end
-        end
-    end
-    plan.notes[#plan.notes + 1] = string.format(
-        "Trait discoveries: %d craft(s) at ranks %d-%d teach %d trait(s) for +%s XP, saving about %s for %s of other reagents (%s info lists them).",
-        #r.chosen, d.segment.fromRank, d.segment.toRank, traits, Core.FormatNumber(math.floor(r.xp)),
-        Core.FormatGold(math.floor(r.value)), Core.FormatGold(math.max(0, math.floor(r.extra))), NS.slash)
+    if d and d.n and d.n > 0 and d.xp then return d.xp, "measured over " .. d.n .. " craft(s)" end
+    return Candidates.DISCOVERY_XP, "built in, measured in game"
 end
 
 -- XP per craft for a solvent: measured, else the same-tier sibling's measurement, else a guess.
@@ -275,6 +170,10 @@ function Game.BuildPlan()
         maxReagentPrice = settings.maxUnitPrice,
         usePotions = settings.usePotions, usePoisons = settings.usePoisons,
         reagentName = Core.ItemName,
+        discovery = {
+            traits = Data.REAGENTS, known = Game.KnownTraits(), opposites = Data.OPPOSITES,
+            xpPerTrait = Game.DiscoveryXp() * NS.xpModel:Boost(),
+        },
     })
     local plan = NS.Planner.Run({
         currentRank = progress.rank, currentXP = progress.xp, maxRank = Core.TargetRank(progress),
@@ -282,7 +181,6 @@ function Game.BuildPlan()
         pointsAvailable = GetAvailableSkillPoints(),
         candidates = candidates, prices = prices, owned = owned, ownedValue = settings.ownedValue,
     })
-    attachDiscoveries(plan, planDiscoveries(plan, prices, owned), owned)
     return plan, progress, { passive = passive, solvents = solvents, prices = prices, owned = owned }
 end
 
@@ -304,40 +202,6 @@ end
 local traitCounter = { xp = 0 }
 function Game.BeginCraft() traitCounter = { xp = 0 } end
 
-local skippedDiscoveries = {}
-local function discoveryKey(c) return table.concat(c.reagents, ",") end
-
--- The next planned discovery that can be crafted now, as a craft action, or nil.
-local function discoveryAction(plan)
-    local d = plan.discovery
-    if not d or d.segmentIndex ~= 1 then return nil end
-    for _, c in ipairs(d.result.chosen) do
-        local key = discoveryKey(c)
-        if not skippedDiscoveries[key] then
-            local r = c.reagents
-            local s = slots(d.solvent, r[1], r[2], r[3])
-            if s then
-                local _, prospective = GetAlchemyResultingItemLink(s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], LINK_STYLE_DEFAULT)
-                if prospective == PROSPECTIVE_ALCHEMY_RESULT_UNKNOWN then
-                    return {
-                        kind = "craft", iterations = 1, xpKey = xpKey(d.solvent), discovering = true, discovery = c,
-                        label = string.format("discovery: %s + %s (%d trait(s))", Core.ItemName(d.solvent), comboText(r), #c.learns),
-                        Craft = function()
-                            Game.BeginCraft()
-                            CraftAlchemyItem(s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], 1)
-                        end,
-                    }
-                end
-                skippedDiscoveries[key] = true -- the game says it teaches nothing: already known
-            else
-                skippedDiscoveries[key] = true
-                Core.Print("Skipping the discovery %s: not in your bags (%s buy lists it).", comboText(r), NS.slash)
-            end
-        end
-    end
-    return nil
-end
-
 -- opts.dry: describe the step without side effects beyond recording XP the game predicts.
 function Game.NextAction(opts)
     opts = opts or {}
@@ -356,9 +220,6 @@ function Game.NextAction(opts)
         local b = nextAction.buys[1]
         return { kind = "spend", skillData = ctx.passive.skillData, name = string.format("%s rank %d", ctx.passive.name, b.rank) }
     end
-    local discovery = not opts.dry and discoveryAction(plan) or nil
-    if discovery then return discovery end
-
     local step = nextAction and nextAction.step
     if not step then return nil, plan.warnings[1] or "no craft is possible" end
     local c = step.candidate
@@ -402,18 +263,18 @@ function Game.NextAction(opts)
     }
 end
 
--- After a craft that taught traits: XP per trait as a share of the solvent's ordinary XP. The trait
--- XP is what the game reports as trait progress (EVENT_SKILL_XP_UPDATE), else the craft's
--- inspiration above the ordinary value.
+-- After a craft that taught traits: the XP per trait learned, stored without the inspiration bonus.
+-- The trait XP is what the game reports as trait progress (EVENT_SKILL_XP_UPDATE), else the craft's
+-- inspiration above the solvent's ordinary value.
 local function recordDiscovery(action, inspiration, learned, counter)
     local regular = NS.xpModel:Get(action.xpKey)
     if not regular or regular <= 0 or learned < 1 then return end
     local bonus = counter.xp > 0 and counter.xp or ((inspiration or 0) - regular)
     if bonus <= 0 then return end
-    local ratio = bonus / learned / regular
+    local perTrait = bonus / learned / NS.xpModel:Boost()
     local d = NS.settings.discovery
     local n = math.min(d.n or 0, 20)
-    d.ratio = ((d.ratio or 0) * n + ratio) / (n + 1)
+    d.xp = ((d.xp or 0) * n + perTrait) / (n + 1)
     d.n = (d.n or 0) + 1
 end
 
@@ -519,46 +380,29 @@ function Game.XpLines()
 end
 
 function Game.DiscoverLines()
-    local plan, why = Game.BuildPlan()
-    if not plan then return { "No plan: " .. tostring(why) } end
-    local lines = {}
-    local total = 0
+    local total, known = 0, 0
     for _, list in pairs(Data.REAGENTS) do total = total + #list end
-    local ratio, source = Game.DiscoveryRatio()
-    local d = plan.discovery
-    if not NS.settings.discover then
-        return { "Trait discoveries are not planned (" .. NS.slash .. " set discover true)." }
-    end
-    if not d then return { "Nothing to plan discoveries against (no crafts left in the plan)." } end
-    lines[#lines + 1] = string.format("Traits known: %d of %d, and the plan's own crafts teach %d more. XP per trait learned: %d%% of the solvent's XP (%s).",
-        d.known, total, d.byPlan, math.floor(ratio * 100 + 0.5), source)
-    lines[#lines + 1] = string.format("Best done with %s (ranks %d-%d, %s XP a craft): a trait gives %s XP, worth %s at the end of the levelling (%.4f gold per XP).",
-        Core.ItemName(d.solvent), d.segment.fromRank, d.segment.toRank, Core.FormatNumber(d.step.candidate.xp),
-        Core.FormatNumber(math.floor(d.xpPerTrait)), Core.FormatGold(d.xpPerTrait * d.goldPerXp), d.goldPerXp)
-    lines[#lines + 1] = string.format("Each discovery replaces an ordinary craft whose reagents cost %s.", Core.FormatGold(d.replacedCost))
-    if not d.allowTriples then lines[#lines + 1] = "Laboratory Use is not owned: two reagents per discovery only." end
-    local r = d.result
-    if #r.chosen == 0 then
-        lines[#lines + 1] = "No discovery pays for itself."
-    else
-        lines[#lines + 1] = string.format("Worth doing (%d):", #r.chosen)
-        for _, c in ipairs(r.chosen) do
-            local names, seen = {}, {}
-            for _, l in ipairs(c.learns) do
-                if not seen[l.trait] then seen[l.trait] = true names[#names + 1] = traitName(l.trait) end
+    for _, set in pairs(Game.KnownTraits()) do for _ in pairs(set) do known = known + 1 end end
+    local base, source = Game.DiscoveryXp()
+    local lines = {
+        string.format("A trait learned gives %s XP (%s base, %s); each reagent trait counts once.",
+            Core.FormatNumber(math.floor(base * NS.xpModel:Boost() + 0.5)), Core.FormatNumber(math.floor(base + 0.5)), source),
+        string.format("Traits known: %d of %d.", known, total),
+    }
+    local plan = Game.BuildPlan()
+    if plan then
+        local xp, traits = 0, 0
+        for _, seg in ipairs(plan.segments) do
+            for _, step in ipairs(seg.steps) do
+                if (step.bonusXp or 0) > 0 then
+                    xp = xp + step.bonusXp
+                    traits = traits + #step.candidate.bonuses
+                end
             end
-            lines[#lines + 1] = string.format("  %s: %d trait(s) (%s), costs %s %s, saves %s",
-                comboText(c.reagents), #c.learns, table.concat(names, ", "),
-                Core.FormatGold(math.abs(c.extra)), c.extra >= 0 and "more" or "less",
-                Core.FormatGold(c.value))
         end
+        lines[#lines + 1] = string.format("The plan's crafts teach up to %d more, for +%s XP (counted in the plan).",
+            traits, Core.FormatNumber(math.floor(xp + 0.5)))
     end
-    if r.rejected > 0 then
-        local b = r.bestRejected
-        lines[#lines + 1] = string.format("%d other mix(es) would teach traits but cost more than they save; the closest, %s, teaches %d for %s more reagents and saves %s.",
-            r.rejected, comboText(b.reagents), #b.learns, Core.FormatGold(b.extra), Core.FormatGold(b.value))
-    end
-    lines[#lines + 1] = string.format("Traits left unknown afterwards: %d.", r.remaining)
     return lines
 end
 

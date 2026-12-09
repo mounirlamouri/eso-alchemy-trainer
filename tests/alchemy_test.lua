@@ -78,7 +78,6 @@ eq(C.EstimateXp({ 0, 600, 1300 }, 1, 50), 100, "600 XP band / 6")
 eq(C.EstimateXp({ 0 }, 5, 50), nil, "unknown band")
 
 -- Trait discovery ----------------------------------------------------------------------------
-local D = NS.Discovery
 do
     local traits = {
         [1] = { "A", "B", "X1", "X2" },
@@ -87,74 +86,43 @@ do
         [4] = { "notA", "B", "X7", "X8" },
     }
     local opposites = { A = "notA", notA = "A" }
-    local learns = D.Learns({ 1, 2 }, traits, {}, opposites)
-    eq(#learns, 2, "a pair sharing one trait teaches it to both")
-    eq(#D.Learns({ 1, 2 }, traits, { [1] = { A = true }, [2] = { A = true } }, opposites), 0, "nothing once known")
-    eq(#D.Learns({ 1, 2, 4 }, traits, {}, opposites), 2, "A cancelled by its opposite; B shared by 1 and 4")
-    eq(#D.Learns({ 1, 4 }, traits, {}, opposites), 2, "B still taught when A and notA meet")
-    eq(#D.ActiveTraits({ 1, 4 }, traits, opposites), 1, "only B takes effect")
+    eq(#C.Learns({ 1, 2 }, traits, {}, opposites), 2, "a pair sharing one trait teaches it to both")
+    eq(#C.Learns({ 1, 2 }, traits, { [1] = { A = true }, [2] = { A = true } }, opposites), 0, "nothing once known")
+    eq(#C.Learns({ 1, 2 }, traits, { [1] = { A = true } }, opposites), 1, "only the reagent that does not know it")
+    eq(#C.Learns({ 1, 2, 4 }, traits, {}, opposites), 2, "A cancelled by its opposite; B shared by 1 and 4")
+    eq(#C.ActiveTraits({ 1, 4 }, traits, opposites), 1, "only B takes effect when A and notA meet")
 
-    -- Value: 100 XP per trait at 0.1 g/XP = 10g a trait. Replaced craft's reagents: 10g.
-    local args = {
-        traits = traits, known = {}, opposites = opposites,
-        unitCost = { [1] = 5, [2] = 5, [3] = 40, [4] = 12 },
-        replacedCost = 10, xpPerTrait = 100, goldPerXp = 0.1, allowTriples = false,
-    }
-    local r = D.Plan(args)
-    eq(#r.chosen, 2, "two pairs pay")
-    eq(r.chosen[1].reagents[1] .. "+" .. r.chosen[1].reagents[2], "1+2", "free pair first (20g saved, 0 extra)")
-    eq(r.chosen[2].reagents[1] .. "+" .. r.chosen[2].reagents[2], "1+4", "then 1+4: 20g saved for 7g more")
-    eq(r.xp, 400, "four traits")
-    check(r.rejected > 0, "pairs with reagent 3 (40g) do not pay")
-    eq(r.bestRejected.reagents[2], 3, "closest rejected uses reagent 3")
-    args.goldPerXp = 0.5 -- dearer XP at the end: reagent 3 now pays (2 traits = 100g for 35g more)
-    r = D.Plan(args)
-    check(#r.chosen >= 3, "more discoveries pay when XP is dearer")
-    args.goldPerXp, args.unitCost[2] = 0.1, nil
-    r = D.Plan(args)
-    for _, c in ipairs(r.chosen) do
-        for _, id in ipairs(c.reagents) do check(id ~= 2, "unpriced reagent never planned") end
+    -- Build gives each kept pair its bonuses: one per (reagent, trait) it would teach this character.
+    local list = C.Build({
+        solvents = { { id = 900, tier = 1, kind = "potion", requiredLevel = 1, name = "S" } },
+        pairs = C.ValidPairs(traits), prices = { [1] = 1, [2] = 1, [3] = 50, [4] = 50, [900] = 1 }, owned = {},
+        xpFor = function() return 1000, "built-in" end,
+        discovery = { traits = traits, known = { [1] = { A = true } }, opposites = opposites, xpPerTrait = 165 },
+    })
+    local pair12
+    for _, c in ipairs(list) do
+        if c.reagents[1] == 1 and c.reagents[2] == 2 then pair12 = c end
     end
+    check(pair12 ~= nil, "the cheap pair is a candidate")
+    eq(#pair12.bonuses, 1, "reagent 1 knows A already: only reagent 2 learns it")
+    eq(pair12.bonuses[1].key, "2:A", "keyed by reagent and trait")
+    eq(pair12.bonuses[1].xp, 165, "XP per trait as given")
+    eq(C.DISCOVERY_XP, 150, "built-in: 150 base XP per trait (measured in game)")
 end
 
--- The 10% figure: Sunshine Daydream's walkthrough (19 Clear Water pairs -> rank 10; 16 Pristine
--- Water pairs -> 15; 8 Pristine triples -> "18 or better") against UESP's XP per rank.
+-- The planner counts each reagent trait once across pairs (two pairs teaching reagent 2 trait A).
 do
-    local steps = {
-        { { 30157, 30161 }, { 30157, 30162 }, { 30157, 30153 }, { 30148, 30160 }, { 30148, 30165 }, { 30148, 30154 },
-          { 30160, 30164 }, { 30160, 30154 }, { 30164, 30163 }, { 30164, 30153 }, { 30164, 30159 }, { 30161, 30158 },
-          { 30161, 30159 }, { 30162, 30149 }, { 30162, 30166 }, { 30151, 30165 }, { 30151, 30149 }, { 30151, 30152 },
-          { 30151, 30166 } },
-        { { 30156, 30155 }, { 30156, 30163 }, { 30156, 30165 }, { 30158, 30153 }, { 30158, 30152 }, { 30158, 30166 },
-          { 30155, 30166 }, { 30155, 30159 }, { 30153, 30165 }, { 30166, 30159 }, { 30157, 77589 }, { 30160, 77591 },
-          { 77585, 30165 }, { 77585, 30166 }, { 77587, 77590 }, { 77587, 77581 } },
-        { { 77583, 77585, 30152 }, { 77583, 30160, 77591 }, { 77585, 77589, 77584 }, { 30151, 77587, 77589 },
-          { 77591, 77590, 77584 }, { 77590, 30165, 77581 }, { 30155, 30165, 77584 }, { 30162, 77581, 30154 } },
+    local bonuses = { { key = "2:A", xp = 165 } }
+    local input = {
+        currentRank = 1, currentXP = 0, maxRank = 3, rankStartXP = { 0, 1000, 2000 },
+        passives = {}, pointsAvailable = 0, prices = { [1] = 1, [2] = 1, [3] = 1 }, owned = {}, ownedValue = 1,
+        candidates = {
+            { key = "p12", xp = 100, ingredients = { { id = 1, qty = 1 }, { id = 2, qty = 1 } }, bonuses = bonuses },
+            { key = "p23", xp = 100, ingredients = { { id = 2, qty = 1 }, { id = 3, qty = 1 } }, bonuses = bonuses },
+        },
     }
-    local solventXp = { 5000, 8000, 8000 }
-    local known, taught = {}, {}
-    for i, list in ipairs(steps) do
-        taught[i] = 0
-        for _, mix in ipairs(list) do
-            for _, l in ipairs(D.Learns(mix, NS.Data.REAGENTS, known, NS.Data.OPPOSITES)) do
-                known[l.id] = known[l.id] or {}
-                known[l.id][l.trait] = true
-                taught[i] = taught[i] + 1
-            end
-        end
-    end
-    eq(taught[1] .. "/" .. taught[2] .. "/" .. taught[3], "44/23/25", "traits taught per step")
-    local RANK = { [10] = 100255, [11] = 124655, [15] = 242155, [18] = 344755 }
-    local function xpAfter(ratio, upTo)
-        local xp = 0
-        for i = 1, upTo do xp = xp + #steps[i] * solventXp[i] + taught[i] * ratio * solventXp[i] end
-        return xp
-    end
-    local function fits(ratio)
-        return xpAfter(ratio, 1) >= RANK[10] and xpAfter(ratio, 1) < RANK[11]
-            and xpAfter(ratio, 2) >= RANK[15] and xpAfter(ratio, 3) >= RANK[18]
-    end
-    check(fits(D.DEFAULT_RATIO), "10% fits all three checkpoints")
-    check(not fits(0.05), "5% does not reach rank 18")
-    check(not fits(0.15), "15% overshoots rank 11 after the first step")
+    local plan = NS.Planner.Run(input)
+    local total = 0
+    for _, seg in ipairs(plan.segments) do for _, st in ipairs(seg.steps) do total = total + (st.bonusXp or 0) end end
+    eq(total, 165, "earned once")
 end

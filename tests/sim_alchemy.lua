@@ -62,16 +62,29 @@ local function buyShoppingList()
     end
 end
 
--- A new alchemist: no trait known, Laboratory Use owned (third reagent allowed).
-FAKE.bonus[NON_COMBAT_BONUS_ALCHEMY_THIRD_SLOT] = 1
+-- A new alchemist (no trait known): the plan counts the traits its own pairs will teach, 150 XP
+-- each (built in), once per reagent trait.
 plan = NS.Game.BuildPlan()
-local planned = plan.discovery and #plan.discovery.result.chosen or 0
-check(planned > 0, "some discoveries pay with these prices (" .. planned .. ")")
-check(plan.discovery.result.rejected > 0, "and many do not")
-for _, c in ipairs(plan.discovery.result.chosen) do check(c.net > 0, "each planned discovery saves more than it costs") end
-local noted = false
-for _, n in ipairs(plan.notes) do if n:find("Trait discoveries", 1, true) then noted = true end end
-check(noted, "the plan summary mentions them")
+local bonusXp, bonusTraits = 0, 0
+for _, seg in ipairs(plan.segments) do
+    for _, step in ipairs(seg.steps) do
+        if (step.bonusXp or 0) > 0 then
+            bonusXp = bonusXp + step.bonusXp
+            bonusTraits = bonusTraits + #step.candidate.bonuses
+        end
+    end
+end
+check(bonusTraits >= 2, "the first pair teaches traits (" .. bonusTraits .. ")")
+eq(bonusXp, 150 * bonusTraits, "150 XP per trait, counted once each")
+check(plan.segments[1].steps[1].bonusXp > 0, "earned on the first craft")
+FAKE.KnowAllTraits()
+local known = NS.Game.BuildPlan()
+local withBonus, without = plan.totals.crafts, known.totals.crafts
+check(withBonus <= without, "the bonus never adds crafts (" .. withBonus .. " vs " .. without .. ")")
+for _, seg in ipairs(known.segments) do
+    for _, step in ipairs(seg.steps) do eq(step.bonusXp, 0, "a character that knows every trait earns no bonus") end
+end
+FAKE.knownTraits = {}
 
 FAKE.station = CRAFTING_TYPE_ALCHEMY
 FAKE.Fire(EVENT_CRAFTING_STATION_INTERACT, CRAFTING_TYPE_ALCHEMY, false)
@@ -113,9 +126,9 @@ end
 
 -- Discoveries were crafted (once each, with the top solvent) and the XP per trait was measured
 -- (the fake gives 12% of the solvent's XP; the addon's estimate is 10%).
-check((FAKE.discoveries or 0) >= planned * 2, "discovery crafts done (" .. tostring(FAKE.discoveries) .. " traits)")
+check((FAKE.discoveries or 0) >= 2, "the plan's pairs taught traits (" .. tostring(FAKE.discoveries) .. ")")
 check(NS.settings.discovery.n and NS.settings.discovery.n > 0, "discovery measured")
-near(NS.settings.discovery.ratio or 0, 0.12, 0.005, "XP per trait measured as 12% of the solvent's XP")
+near(NS.settings.discovery.xp or 0, 180, 0.5, "XP per trait measured (the fake gives 180)")
 
 -- The XP the game predicted was learned for the solvents used.
 local measured = 0

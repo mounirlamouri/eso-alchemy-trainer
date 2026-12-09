@@ -127,7 +127,7 @@ for _, inInspiration in ipairs({ false, true }) do
     CraftAlchemyItem(BAG_VIRTUAL, 1187, BAG_VIRTUAL, pair.a, BAG_VIRTUAL, pair.b, nil, nil, 1)
     FAKE.Drain()
     eq(NS.settings.discovery.n, 1, "one discovery measured")
-    near(NS.settings.discovery.ratio, 0.12, 0.002, "12% of the solvent's XP per trait")
+    near(NS.settings.discovery.xp, 180, 0.5, "180 XP per trait, stored without the bonus")
     eq(NS.xpModel:GetMeasured("s:1187"), nil, "a discovery is not taken as the solvent's ordinary XP")
 end
 FAKE.traitXpInInspiration = false

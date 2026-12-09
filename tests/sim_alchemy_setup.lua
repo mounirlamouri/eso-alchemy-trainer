@@ -23,9 +23,10 @@ local function xpFor(tier) return math.floor(BASE_XP[tier] * FAKE.Multiplier() +
 
 -- Trait knowledge: FAKE.knownTraits[reagent][trait]. A trait shared by two reagents of a mix (and
 -- not cancelled by its opposite) takes effect and is learned by every reagent of the mix with it.
--- A discovery gives FAKE.DISCOVERY_RATIO of the solvent's XP per trait learned, reported by the
--- game as separate trait progress, not in the craft's inspiration.
-FAKE.knownTraits, FAKE.DISCOVERY_RATIO = {}, 0.12
+-- A discovery gives a flat FAKE.DISCOVERY_XP per trait learned (times the bonus), as in the game,
+-- reported as separate trait progress, not in the craft's inspiration. 180, not the game's 150, so
+-- the tests can tell a measurement from the built-in value.
+FAKE.knownTraits, FAKE.DISCOVERY_XP = {}, 180
 function FAKE.KnowAllTraits()
     for id, list in pairs(AlchemyTrainer.Data.REAGENTS) do
         FAKE.knownTraits[id] = {}
@@ -74,7 +75,7 @@ end
 function GetAlchemyResultInspiration(_, s, _, a, _, b, _, c)
     if FAKE.noPredictor then return 0 end
     local base = xpFor(solventTier(s))
-    return base + math.floor(#learns(mixOf(a, b, c)) * FAKE.DISCOVERY_RATIO * base + 0.5)
+    return base + math.floor(#learns(mixOf(a, b, c)) * FAKE.DISCOVERY_XP * FAKE.Multiplier() + 0.5)
 end
 function GetMaxIterationsPossibleForAlchemyItem(_, s, _, a, _, b, _, c)
     local n = math.min(FAKE.inventory[s] or 0, FAKE.inventory[a] or 0, FAKE.inventory[b] or 0, 100)
@@ -100,7 +101,7 @@ function CraftAlchemyItem(_, s, _, a, _, b, _, c, n)
         FAKE.knownTraits[l.id][l.trait] = true
     end
     local base = FAKE.zeroXp and 0 or xpFor(tier)
-    local traitXp = math.floor(#taught * FAKE.DISCOVERY_RATIO * base + 0.5)
+    local traitXp = FAKE.zeroXp and 0 or math.floor(#taught * FAKE.DISCOVERY_XP * FAKE.Multiplier() + 0.5)
     if traitXp > 0 and FAKE.traitXpInInspiration then
         return FAKE.GainXp(base + traitXp, n) -- n is 1 for a discovery
     end

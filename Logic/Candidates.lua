@@ -39,6 +39,45 @@ function Candidates.ValidPairs(traitsById)
     return pairsList
 end
 
+-- Trait discovery. A craft whose reagents share a trait the character does not know yet teaches it
+-- to every reagent of the mix that has it, and gives extra XP: a flat amount per trait learned,
+-- whatever the solvent (measured in game: 150 base, the same with Ichor and Grease, 2 traits +300,
+-- 4 traits +600). Each reagent trait is learned once, so the planner counts each (reagent, trait)
+-- once, whichever pair teaches it first.
+Candidates.DISCOVERY_XP = 150 -- base XP per trait learned, before inspiration bonuses
+
+-- Traits that take effect in a mix (shared by two or more reagents, opposite absent).
+local function activeTraits(combo, traits, opposites)
+    local count, has = {}, {}
+    for _, id in ipairs(combo) do
+        for _, t in ipairs(traits[id] or {}) do
+            count[t] = (count[t] or 0) + 1
+            has[t] = true
+        end
+    end
+    local active = {}
+    for t, n in pairs(count) do
+        if n >= 2 and not (opposites and opposites[t] and has[opposites[t]]) then active[#active + 1] = t end
+    end
+    table.sort(active)
+    return active
+end
+Candidates.ActiveTraits = activeTraits
+
+-- What a mix would teach: { { id, trait } } for every reagent with an active trait it does not
+-- know. Empty when the mix makes nothing.
+function Candidates.Learns(combo, traits, known, opposites)
+    local out = {}
+    for _, t in ipairs(activeTraits(combo, traits, opposites)) do
+        for _, id in ipairs(combo) do
+            local has = false
+            for _, x in ipairs(traits[id] or {}) do if x == t then has = true end end
+            if has and not (known[id] and known[id][t]) then out[#out + 1] = { id = id, trait = t } end
+        end
+    end
+    return out
+end
+
 local function pairPrice(pair, prices)
     local pa, pb = prices[pair.a], prices[pair.b]
     if pa == nil or pb == nil then return nil end
@@ -53,6 +92,10 @@ end
 --   maxReagentPrice,             -- optional cap per reagent unit
 --   usePotions, usePoisons,      -- default true
 --   reagentName = function(id) -> string,
+--   discovery = {                -- optional: trait-learning bonus
+--       traits = { [id] = { trait x4 } }, known = { [id] = { [trait] = true } }, opposites,
+--       xpPerTrait,              -- XP one trait learned gives this character (bonus included)
+--   },
 -- }
 function Candidates.Build(args)
     local prices, owned = args.prices or {}, args.owned or {}
@@ -95,6 +138,19 @@ function Candidates.Build(args)
     for i = 1, math.min(PAIRS_PER_SOLVENT, #byPrice) do keep(byPrice[i]) end
     for i = 1, math.min(OWNED_PAIRS_PER_SOLVENT, #byStock) do keep(byStock[i].pair) end
 
+    -- What each kept pair would teach this character, as the planner's once-only bonuses.
+    local bonusesOf = {}
+    local d = args.discovery
+    for _, p in ipairs(chosen) do
+        local list = {}
+        if d and (d.xpPerTrait or 0) > 0 then
+            for _, l in ipairs(Candidates.Learns({ p.a, p.b }, d.traits, d.known or {}, d.opposites)) do
+                list[#list + 1] = { key = l.id .. ":" .. l.trait, xp = d.xpPerTrait }
+            end
+        end
+        bonusesOf[p] = list
+    end
+
     local list = {}
     for _, s in ipairs(args.solvents) do
         local allowed = (s.kind == "poison" and args.usePoisons ~= false) or (s.kind ~= "poison" and args.usePotions ~= false)
@@ -110,6 +166,7 @@ function Candidates.Build(args)
                     -- Prefer potions on ties (they sell and stack the same way, but are the default UI).
                     preference = (s.kind == "poison") and 1 or 0,
                     solvent = s.id, reagents = { p.a, p.b }, shared = p.shared,
+                    bonuses = bonusesOf[p],
                 }
             end
         end
