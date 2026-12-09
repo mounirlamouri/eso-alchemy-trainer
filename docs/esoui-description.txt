@@ -1,18 +1,21 @@
-[b]Requires:[/b] [url=https://www.esoui.com/downloads/info2204-LibPrice.html]LibPrice[/url], and at least one price addon for it to read: Tamriel Trade Centre, Master Merchant or Arkadius Trade Tools
-[b]Optional:[/b] LibAlchemy (a built-in reagent table is used without it), LibDebugLogger (keeps a log of what the addon printed)
-
-[b]AI disclosure:[/b] this addon was written with the help of an AI coding assistant (Claude). I review every change and test it in game.
-
 [size=4][b]Level Alchemy to 50 for as little gold as possible[/b][/size]
 
 Alchemy Trainer works out the cheapest way to level Alchemy from where your character is now, shows you the plan and what it costs before you go anywhere, then crafts it for you at the alchemy station.
 
+[size=3][b]How to use[/b][/size]
+[list=1]
+[*][i]/alchtrain plan[/i] (anywhere): the plan, rank by rank, and what it costs.
+[*][i]/alchtrain buy[/i]: what to buy. Most of it may already be in your bank or craft bag.
+[*]At an alchemy station: [i]/alchtrain start[/i] (or the keybind). It crafts and spends the skill points until rank 50. Leave the station to stop.
+[/list]
+To stop at a rank, add it: [i]/alchtrain start 30[/i].
+
+[size=3][b]What it does[/b][/size]
 [list]
 [*][b]The cheapest route.[/b] For each stretch between Solvent Proficiency breakpoints it picks the cheapest solvent and reagent pair, potion or poison, priced through LibPrice (Tamriel Trade Centre first, then Arkadius Trade Tools, then Master Merchant).
 [*][b]The plan and its cost, anywhere.[/b] A window lists every stretch, the crafts, the skill points and the total, plus a shopping list of what to buy and what comes from your own stock.
 [*][b]Crafts at the station[/b] in batches sized to the next breakpoint, and spends each skill point when the plan first needs it. A rank that unlocks nothing cheaper per XP is not bought: Solvent Proficiency 6 and 7 give no more XP than Purified Water.
 [*][b]Uses your stock first.[/b] Reagents you own are valued at market price by default, so rare ones are not burned; [i]/alchtrain set ownedValue 0[/i] treats them as free.
-[*][b]Stops where you want.[/b] [i]/alchtrain start 30[/i] levels to 30 and stops.
 [/list]
 
 [size=3][b]Where the numbers come from[/b][/size]
@@ -20,7 +23,7 @@ The XP of a craft depends only on the solvent: 1,500 / 5,000 / 8,000 / 12,000 / 
 
 Your inspiration bonus is read from the game and applied: ESO Plus +10%, the Orc racial +10%, and the Inspiration Boost champion star (+10% per 15 points). A craft that teaches a reagent trait gives 150 more XP per trait (measured in game); the plan counts the traits its own crafts will teach you. Every craft you make is measured, and your measurements beat the built-in values.
 
-[size=3][b]Commands[/b][/size]
+[size=3][b]All commands[/b][/size]
 [i]/alchtrain <command>[/i], or [i]/train <command>[/i] (shared with Provisioning Trainer; at an alchemy station it picks Alchemy, elsewhere use [i]/train alch <command>[/i]).
 
 [list]
@@ -37,5 +40,11 @@ Your inspiration bonus is read from the game and applied: ESO Plus +10%, the Orc
 [*]PC only. Messages are in English; prices and plans work in any language.
 [*]Settings are chat commands; there is no settings panel.
 [/list]
+
+[size=3][b]Dependencies[/b][/size]
+[b]Requires:[/b] [url=https://www.esoui.com/downloads/info2204-LibPrice.html]LibPrice[/url], and at least one price addon for it to read: Tamriel Trade Centre, Master Merchant or Arkadius Trade Tools.
+[b]Optional:[/b] LibAlchemy (a built-in reagent table is used without it), LibDebugLogger (keeps a log of what the addon printed).
+
+[b]AI disclosure:[/b] this addon was written with the help of an AI coding assistant (Claude). I review every change and test it in game.
 
 Source code and issues: [url=https://github.com/mounirlamouri/eso-alchemy-trainer]github.com/mounirlamouri/eso-alchemy-trainer[/url] (GPL-3.0).
