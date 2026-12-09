@@ -47,3 +47,7 @@ Verified in game (2026-12-01): levelling 20 -> 50, built-in XP, bonus detection,
 automatic and deferred skill points, rank 50 in plans, TTC-first prices, the plan window.
 Verified on a new character (2026-12-08): trait order read right (0 of 152 known), ESO+ detected,
 plan from rank 1, discovery XP (flat 150 base per trait).
+Published on ESOUI 2026-12-09 as 0.1.0 (TradeSkill Mods, id 5194, pending moderator approval at
+upload): https://www.esoui.com/downloads/info5194-AlchemyTrainer.html. The page text is
+`docs/esoui-description.txt`; updates go through the "Update Addon/File" form with a new zip from
+`py -3 core/tools/build.py --zip` (bump `## Version` and `## AddOnVersion` first).

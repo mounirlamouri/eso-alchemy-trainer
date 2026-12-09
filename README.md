@@ -16,8 +16,9 @@ Part of the Trainer family with [Provisioning Trainer](https://github.com/mounir
 they share the `/train` command.
 
 ## Install
-Not on ESOUI yet. From GitHub, clone it with its submodule straight into your AddOns folder, under
-the addon's name:
+From [ESOUI](https://www.esoui.com/downloads/info5194-AlchemyTrainer.html) (or Minion), like any
+addon. To run the latest code from GitHub instead, clone it with its submodule straight into your
+AddOns folder, under the addon's name:
 ```
 cd "Documents/Elder Scrolls Online/live/AddOns"
 git clone --recurse-submodules https://github.com/mounirlamouri/eso-alchemy-trainer AlchemyTrainer
