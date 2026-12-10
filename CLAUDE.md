@@ -58,9 +58,8 @@ Published on ESOUI 2026-12-09 as 0.1.0 (TradeSkill Mods, id 5194, pending modera
 upload): https://www.esoui.com/downloads/info5194-AlchemyTrainer.html. The page text is
 `docs/esoui-description.txt`; updates go through the "Update Addon/File" form with a new zip from
 `py -3 core/tools/build.py --zip` (bump `## Version` and `## AddOnVersion` first).
-Pending (2026-12-09): the README link to the ESOUI page and the description commits are local only;
-the user asked to push them once ESOUI approves the addon (`*Pending` in the author list
-https://www.esoui.com/downloads/author-85052.html).
+Pushed 2026-12-10, before ESOUI approval (the user's choice): the README already links the ESOUI
+page, which players can open once a moderator approves it.
 
 ## Releasing an update on ESOUI
 1. Bump `## Version` and `## AddOnVersion` in `AlchemyTrainer.txt`; check `## APIVersion`.
