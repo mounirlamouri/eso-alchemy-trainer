@@ -110,6 +110,34 @@ check(FAKE.printed[#FAKE.printed]:find("takes a target rank", 1, true), "a bad t
 SLASH_COMMANDS["/alchtrain"]("plan 50")
 check(NS.targetRank == nil, "plan 50 clears it")
 
+-- Leaving the station mid-batch: the runner stops and says why, and the batch that completes after
+-- the player left is still measured.
+local function readings()
+    local n = 0
+    for _, sample in pairs(NS.settings.xp.samples) do n = n + sample.n end
+    return n
+end
+buyShoppingList()
+FAKE.station = CRAFTING_TYPE_ALCHEMY
+local craftedBefore = FAKE.crafts
+FAKE.printed = {}
+SLASH_COMMANDS["/alchtrain"]("start 15")
+local guard = 0
+while FAKE.crafts == craftedBefore and guard < 50 do FAKE.Drain(1) guard = guard + 1 end
+check(FAKE.crafts > craftedBefore, "a batch was sent")
+FAKE.station = 0
+local readingsWhenLeft = readings()
+FAKE.Fire(EVENT_END_CRAFTING_STATION_INTERACT, CRAFTING_TYPE_ALCHEMY)
+local craftedWhenLeft = FAKE.crafts
+FAKE.Drain()
+eq(FAKE.crafts, craftedWhenLeft, "no batch after leaving")
+local saidLeft = false
+for _, m in ipairs(FAKE.printed) do if m:find("Stopped: left the station", 1, true) then saidLeft = true end end
+check(saidLeft, "says it stopped because the player left")
+eq(readings(), readingsWhenLeft + 1, "the batch that completed after leaving is measured")
+FAKE.station = CRAFTING_TYPE_ALCHEMY
+SLASH_COMMANDS["/alchtrain"]("plan 50")
+
 local rounds = 0
 while FAKE.Rank() < 50 and rounds < 40 do
     rounds = rounds + 1
