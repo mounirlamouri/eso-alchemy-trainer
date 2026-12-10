@@ -144,6 +144,7 @@ FAKE.ShowScene("alchemy")
 local button = FAKE.Button("UI_SHORTCUT_TERTIARY")
 check(button ~= nil, "the station shows a button")
 eq(button and button.name, "Start levelling", "button says start")
+check(button and button.enabled, "the button is enabled below the top rank")
 SLASH_COMMANDS["/alchtrain"]("plan 30")
 eq(FAKE.Button("UI_SHORTCUT_TERTIARY").name, "Start levelling to rank 30", "button names the target")
 SLASH_COMMANDS["/alchtrain"]("plan 50")
@@ -168,6 +169,14 @@ while FAKE.Rank() < 50 and rounds < 40 do
     FAKE.Drain()
 end
 eq(FAKE.Rank(), 50, "reached rank 50")
+-- At the top rank the station's button is greyed out and its key does nothing.
+FAKE.station = CRAFTING_TYPE_ALCHEMY
+FAKE.ShowScene("alchemy")
+local maxed = FAKE.Button("UI_SHORTCUT_TERTIARY")
+check(maxed and not maxed.enabled, "the button is disabled at rank 50")
+if maxed then maxed.Press() end
+check(not NS.Runner.IsRunning(), "a disabled button starts nothing")
+FAKE.HideScene("alchemy")
 eq(FAKE.spent, 5, "spent the five useful points along the way")
 check(rounds <= 12, "few restocking rounds needed (" .. rounds .. ")")
 for _, msg in ipairs(FAKE.printed) do
