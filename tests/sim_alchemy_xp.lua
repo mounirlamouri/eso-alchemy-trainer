@@ -227,7 +227,7 @@ do
     for _, c in ipairs(FAKE.lam.controls) do order[#order + 1] = c.name or c.title or c.type end
     local joined = table.concat(order, "|")
     check(joined:find("Levelling|", 1, true) and joined:find("Cost|", 1, true), "Levelling and Cost groups")
-    check(joined:find("Cost|Prices from|", 1, true), "the price order opens the Cost group")
+    check(joined:find("Cost|First price source|", 1, true), "the price order opens the Cost group")
     check(joined:find("Solvents|Use potion solvents (waters)|Use poison solvents (oils)|Advanced", 1, true), "Solvents before Advanced")
     check(FAKE.lam.controls[1].text():find("Inspiration bonus on this character", 1, true), "the bonus line comes first")
 
