@@ -132,7 +132,8 @@ for _, inInspiration in ipairs({ false, true }) do
 end
 FAKE.traitXpInInspiration = false
 
--- 8. Prices: TTC first, then ATT, then MM, although LibPrice itself always tries MM first.
+-- 8. Prices: TTC first, then ATT, then MM, although LibPrice itself always tries MM first;
+-- or MM, ATT, TTC with priceOrder mm.
 NS.Prices.ClearCache()
 FAKE.sourcePrices = { mm = { [30148] = 999, [30149] = 70 }, ttc = { [30148] = 40 }, att = { [30149] = 55 } }
 local price, source = NS.Prices.Get(30148)
@@ -145,6 +146,22 @@ FAKE.sourcePrices.att = {}
 NS.Prices.ClearCache()
 price, source = NS.Prices.Get(30149)
 eq(price .. source, "70mm", "MM last")
+-- priceOrder "mm": LibPrice's own order, MM, then ATT, then TTC.
+FAKE.sourcePrices = { mm = { [30148] = 999 }, ttc = { [30148] = 40, [30149] = 60 }, att = { [30149] = 55 } }
+say("set priceOrder mm")
+eq(NS.settings.priceOrder, "mm", "priceOrder set")
+price, source = NS.Prices.Get(30148)
+eq(price .. source, "999mm", "MM first")
+price, source = NS.Prices.Get(30149)
+eq(price .. source, "55att", "no MM price: ATT next")
+MasterMerchant, TamrielTradeCentre = {}, {}
+eq(NS.Prices.SourcesText(), "prices from Master Merchant, then Tamriel Trade Centre", "the plan names MM first")
+MasterMerchant, TamrielTradeCentre = nil, nil
+say("set priceOrder ebay")
+eq(NS.settings.priceOrder, "mm", "an unknown order is refused")
+say("set priceOrder ttc")
+price, source = NS.Prices.Get(30148)
+eq(price .. source, "40ttc", "back to TTC first")
 FAKE.sourcePrices = nil
 NS.Prices.ClearCache()
 
@@ -210,6 +227,7 @@ do
     for _, c in ipairs(FAKE.lam.controls) do order[#order + 1] = c.name or c.title or c.type end
     local joined = table.concat(order, "|")
     check(joined:find("Levelling|", 1, true) and joined:find("Cost|", 1, true), "Levelling and Cost groups")
+    check(joined:find("Cost|Prices from|", 1, true), "the price order opens the Cost group")
     check(joined:find("Solvents|Use potion solvents (waters)|Use poison solvents (oils)|Advanced", 1, true), "Solvents before Advanced")
     check(FAKE.lam.controls[1].text():find("Inspiration bonus on this character", 1, true), "the bonus line comes first")
 

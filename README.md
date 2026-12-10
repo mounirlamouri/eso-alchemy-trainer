@@ -4,7 +4,7 @@ An Elder Scrolls Online (PC) addon that levels Alchemy to 50 as cheaply as possi
 
 - **Plans the cheapest route:** for each stretch between Solvent Proficiency breakpoints, the
   cheapest solvent and reagent pair (potion or poison), priced through LibPrice (Tamriel Trade Centre
-  first, then Arkadius Trade Tools, then Master Merchant).
+  first, then Arkadius Trade Tools, then Master Merchant; or Master Merchant first, a setting).
 - **Shows the plan and its cost anywhere,** with a shopping list, before you go to a station.
 - **Crafts at the station** in batches sized to the next breakpoint, and spends each skill point
   when the plan first needs it. A rank that unlocks nothing cheaper per XP is not bought: Solvent
