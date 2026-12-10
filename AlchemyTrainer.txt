@@ -1,7 +1,7 @@
 ## Title: Alchemy Trainer
 ## Author: mawneer
-## Version: 0.1.0
-## AddOnVersion: 100
+## Version: 1.0.0
+## AddOnVersion: 10000
 ## APIVersion: 101051
 ## Description: Levels Alchemy to 50 the cheapest way: plans every solvent breakpoint, prices ingredients with LibPrice, crafts at the station and spends the skill points.
 ## SavedVariables: AlchemyTrainer_SV

@@ -1,0 +1,8 @@
+[b]1.0.0[/b]
+[list]
+[*]Start levelling button at the bottom of the alchemy station, beside Craft; it becomes Stop levelling while running and is greyed out at rank 50. It replaces the separate keybind.
+[*]Settings panel (Settings > Addons > Alchemy Trainer) when LibAddonMenu-2.0 is installed.
+[*]New setting: first price source, Tamriel Trade Centre (default) or Master Merchant.
+[*]The ingredient price limit is now 500g by default (it was 2,000g, which no reagent reaches); a saved 2,000g is lowered once.
+[*]A batch that finishes after you leave the station is still measured.
+[/list]

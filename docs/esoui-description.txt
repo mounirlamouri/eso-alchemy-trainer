@@ -6,7 +6,7 @@ Alchemy Trainer works out the cheapest way to level Alchemy from where your char
 [list=1]
 [*][i]/alchtrain plan[/i] (anywhere): the plan, rank by rank, and what it costs.
 [*][i]/alchtrain buy[/i]: what to buy. Most of it may already be in your bank or craft bag.
-[*]At an alchemy station: click [b]Start levelling[/b] at the bottom of the station (or [i]/alchtrain start[/i]). It crafts and spends the skill points until rank 50. Leave the station to stop.
+[*]At an alchemy station: click [b]Start levelling[/b] at the bottom of the station (or [i]/alchtrain start[/i]). It crafts and spends the skill points until rank 50. Press it again (it reads Stop levelling while running), or leave the station, to stop.
 [/list]
 To stop at a rank, add it: [i]/alchtrain start 30[/i].
 
@@ -15,7 +15,7 @@ To stop at a rank, add it: [i]/alchtrain start 30[/i].
 [*][b]The cheapest route.[/b] For each stretch between Solvent Proficiency breakpoints it picks the cheapest solvent and reagent pair, potion or poison, priced through LibPrice (Tamriel Trade Centre first, then Arkadius Trade Tools, then Master Merchant; or Master Merchant first, in the settings).
 [*][b]The plan and its cost, anywhere.[/b] A window lists every stretch, the crafts, the skill points and the total, plus a shopping list of what to buy and what comes from your own stock.
 [*][b]Crafts at the station[/b] in batches sized to the next breakpoint, and spends each skill point when the plan first needs it. A rank that unlocks nothing cheaper per XP is not bought: Solvent Proficiency 6 and 7 give no more XP than Purified Water.
-[*][b]Uses your stock first.[/b] Reagents you own are valued at market price by default, so rare ones are not burned; [i]/alchtrain set ownedValue 0[/i] treats them as free.
+[*][b]Uses your stock first.[/b] Reagents you own are valued at market price by default, so rare ones are not burned; set "Value of items I own" to 0% to treat them as free. Reagents over 500g a unit (Dragon's Blood, Columbine, Mudcrab Chitin...) are never used, whatever that setting says; the limit is in the settings.
 [/list]
 
 [size=3][b]Where the numbers come from[/b][/size]
