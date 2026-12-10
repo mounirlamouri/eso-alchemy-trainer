@@ -138,6 +138,28 @@ eq(readings(), readingsWhenLeft + 1, "the batch that completed after leaving is 
 FAKE.station = CRAFTING_TYPE_ALCHEMY
 SLASH_COMMANDS["/alchtrain"]("plan 50")
 
+-- The station's own Start/Stop levelling button, on the game's keybind strip.
+check(FAKE.Button("UI_SHORTCUT_TERTIARY") == nil, "no button before the station shows")
+FAKE.ShowScene("alchemy")
+local button = FAKE.Button("UI_SHORTCUT_TERTIARY")
+check(button ~= nil, "the station shows a button")
+eq(button and button.name, "Start levelling", "button says start")
+SLASH_COMMANDS["/alchtrain"]("plan 30")
+eq(FAKE.Button("UI_SHORTCUT_TERTIARY").name, "Start levelling to rank 30", "button names the target")
+SLASH_COMMANDS["/alchtrain"]("plan 50")
+local craftedBeforeButton = FAKE.crafts
+FAKE.Button("UI_SHORTCUT_TERTIARY").Press()
+check(NS.Runner.IsRunning(), "the button starts levelling")
+check(FAKE.crafts > craftedBeforeButton, "the button's start crafts")
+eq(FAKE.Button("UI_SHORTCUT_TERTIARY").name, "Stop levelling", "button says stop while running")
+FAKE.printed = {}
+FAKE.Button("UI_SHORTCUT_TERTIARY").Press()
+check(not NS.Runner.IsRunning(), "the button stops levelling")
+check((FAKE.printed[#FAKE.printed] or ""):find("Stopped: stopped by you", 1, true), "says why it stopped")
+FAKE.Drain()
+FAKE.HideScene("alchemy")
+check(FAKE.Button("UI_SHORTCUT_TERTIARY") == nil, "the button goes with the station")
+
 local rounds = 0
 while FAKE.Rank() < 50 and rounds < 40 do
     rounds = rounds + 1

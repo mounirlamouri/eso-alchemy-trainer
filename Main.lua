@@ -1,4 +1,4 @@
--- Entry point: settings, slash command, keybind, events.
+-- Entry point: settings, slash command, events.
 
 local NS = AlchemyTrainer
 TrainerCore_Target = nil -- the core has bound its copy; nothing else may use the pointer
@@ -37,13 +37,6 @@ local function onLoaded(_, name)
     NS.Commands.Init()
     NS.Runner.Init()
     NS.Game.Init()
-end
-
-ZO_CreateStringId("SI_BINDING_NAME_ALCHEMYTRAINER_TOGGLE", "Start / stop levelling")
-
--- Keybind entry point (bindings.xml).
-function AlchemyTrainer_Toggle()
-    NS.Runner.Toggle()
 end
 
 EVENT_MANAGER:RegisterForEvent(NS.name, EVENT_ADD_ON_LOADED, onLoaded)

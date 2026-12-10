@@ -28,4 +28,3 @@ XpDefaults.lua
 Logic/Candidates.lua
 Game.lua
 Main.lua
-bindings.xml

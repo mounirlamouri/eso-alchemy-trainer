@@ -18,7 +18,8 @@ submodule pointer (and in the other addon repos).
 ## Commands (players)
 `/alchtrain` or the shared `/train` (`/train alch ...`): plan [rank], buy [rank], start [rank], info,
 price, set. Settings: spendPoints, autoStart, ownedValue, batchSize, minFreeSlots, maxUnitPrice,
-usePotions, usePoisons. Keybind: start/stop.
+usePotions, usePoisons. At the station, a Start/Stop levelling button on the game's keybind strip
+(core `Runner.lua`, UI_SHORTCUT_TERTIARY); the separate keybind was removed for it.
 
 ## Rules
 - `Namespace.lua` sets `TrainerCore_Target`; `Main.lua` clears it. Manifest order matters; the test

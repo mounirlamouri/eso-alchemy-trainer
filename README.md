@@ -35,7 +35,7 @@ and says so once after login.
 |---|---|
 | `plan [rank]` | the plan rank by rank, its cost, and what to check before starting (gold carried, bag space, price sources), in a window; totals in chat. A rank sets where plans and `start` stop for this session; `plan 50` resets it |
 | `buy [rank]` | shopping list: what to buy and what comes from your stock |
-| `start [rank]` | level up at the station, stopping at `rank` if given (also a keybind: Controls → Alchemy Trainer). Leaving the station stops it |
+| `start [rank]` | level up at the station, stopping at `rank` if given (also the **Start levelling** button at the bottom of the station). Leaving the station stops it |
 | `info` | your inspiration bonus and where it comes from, XP per solvent and per trait learned, the traits you know, and what the game reports |
 | `price` | list price overrides; `price <item>` shows the price used and its source; `price <item> <gold>` sets one, `price <item> clear` removes it, `price clear` removes them all |
 | `set [name value]` | settings (no arguments lists them) |

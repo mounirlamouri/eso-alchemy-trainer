@@ -6,7 +6,7 @@ Alchemy Trainer works out the cheapest way to level Alchemy from where your char
 [list=1]
 [*][i]/alchtrain plan[/i] (anywhere): the plan, rank by rank, and what it costs.
 [*][i]/alchtrain buy[/i]: what to buy. Most of it may already be in your bank or craft bag.
-[*]At an alchemy station: [i]/alchtrain start[/i] (or the keybind). It crafts and spends the skill points until rank 50. Leave the station to stop.
+[*]At an alchemy station: click [b]Start levelling[/b] at the bottom of the station (or [i]/alchtrain start[/i]). It crafts and spends the skill points until rank 50. Leave the station to stop.
 [/list]
 To stop at a rank, add it: [i]/alchtrain start 30[/i].
 
@@ -29,7 +29,7 @@ Your inspiration bonus is read from the game and applied: ESO Plus +10%, the Orc
 [list]
 [*][b]plan [rank][/b]: the plan, its cost and what to check before starting (gold, bag space, prices), in a window.
 [*][b]buy [rank][/b]: the shopping list.
-[*][b]start [rank][/b]: level up at the station (also a keybind). Leaving the station stops it.
+[*][b]start [rank][/b]: level up at the station (same as the Start levelling button). Leaving the station stops it.
 [*][b]info[/b]: your inspiration bonus, XP per solvent, the traits you know, and what the game reports.
 [*][b]price[/b]: list, set or clear price overrides ([i]price <item> <gold>[/i], [i]price <item> clear[/i], [i]price clear[/i]).
 [*][b]set[/b]: settings (spendPoints, autoStart, ownedValue, batchSize, minFreeSlots, maxUnitPrice, usePotions, usePoisons), also in Settings > Addons > Alchemy Trainer.
