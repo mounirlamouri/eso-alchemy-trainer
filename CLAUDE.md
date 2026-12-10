@@ -66,6 +66,13 @@ upload): https://www.esoui.com/downloads/info5194-AlchemyTrainer.html. The page 
 Pushed 2026-12-10, before ESOUI approval (the user's choice): the README already links the ESOUI
 page, which players can open once a moderator approves it.
 
+## After 1.0 (decided 2026-12-10)
+A read-only status box at the station, beside the game's window (F stays the only control): during a
+run the rank and target with a bar, the current recipe, crafts left in the stretch, the next point
+and solvent change, cost so far, one warning line (a reagent running out, bag space); idle, the
+plan's summary. Hidden away from the station and at the top rank. Open: draggable with a saved
+position, a setting to turn it off. Mocked in chat, not built.
+
 ## Releasing an update on ESOUI
 1. Bump `## Version` and `## AddOnVersion` in `AlchemyTrainer.txt`; check `## APIVersion`.
 2. `py -3 tests/run.py`, `py -3 core/tools/check_api.py`, `py -3 core/tools/build.py --zip`.
