@@ -79,3 +79,7 @@ position, a setting to turn it off. Mocked in chat, not built.
 3. ESOUI "Upload & Update" > "Update Addon/File": the zip, version, change log; the page text lives
    in `docs/esoui-description.txt`. The terms checkbox must be really clicked: set by script, its
    hidden `certify` field stays empty and the form refuses with an alert. Uploads wait for a moderator.
+4. Screenshots (`docs/screenshots/`, also shown in the README; ESOUI takes .png/.jpg/.gif, up to 10):
+   the edit form's "Manage Images" opens `imagemgr.php` in a popup outside the browser tool's tabs;
+   open it in the tab instead by replacing `window.open` with a navigation before calling
+   `imageuploader()`. Uploaded 2026-12-10: plan, station, settings.
