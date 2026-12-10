@@ -30,7 +30,8 @@ usePotions, usePoisons. At the station, a Start/Stop levelling button on the gam
 ## Facts relied on (citations in docs/analysis-alchemy.md)
 - XP per craft depends on the solvent only: 1,500 / 5,000 / 8,000 / 12,000 / 16,000 / 20,000 (all
   CP tiers), from Sunshine Daydream's guide, cross-checked with eso-hub's counts and UESP's per-rank
-  totals. Measured in game for Gall, Terebinthine, Tarblack (2026-12-01).
+  totals. All confirmed in game (user, 2026-12-10); first measured for Gall, Terebinthine, Tarblack
+  (2026-12-01).
 - Solvent Proficiency rank = crafting cap (`GetNonCombatBonus(NON_COMBAT_BONUS_ALCHEMY_LEVEL)`); solvent
   tier -> required rank via `GetItemLinkRequiredCraftingSkillRank`: 1,1,2,3,4,(5),6,7,8.
 - `GetAlchemyResultInspiration` (the predictor) includes a once-only discovery bonus: record it only

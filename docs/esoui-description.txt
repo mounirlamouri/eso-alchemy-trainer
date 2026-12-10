@@ -19,7 +19,7 @@ To stop at a rank, add it: [i]/alchtrain start 30[/i].
 [/list]
 
 [size=3][b]Where the numbers come from[/b][/size]
-The XP of a craft depends only on the solvent: 1,500 / 5,000 / 8,000 / 12,000 / 16,000, then 20,000 for every champion tier. These come from published tables checked against UESP's XP per rank, and were confirmed in game from rank 20 to 50.
+The XP of a craft depends only on the solvent: 1,500 / 5,000 / 8,000 / 12,000 / 16,000, then 20,000 for every champion tier. These come from published tables checked against UESP's XP per rank, and every one was confirmed in game.
 
 Your inspiration bonus is read from the game and applied: ESO Plus +10%, the Orc racial +10%, and the Inspiration Boost champion star (+10% per 15 points). A craft that teaches a reagent trait gives 150 more XP per trait (measured in game); the plan counts the traits its own crafts will teach you. Every craft you make is measured, and your measurements beat the built-in values.
 

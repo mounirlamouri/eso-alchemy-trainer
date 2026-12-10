@@ -53,7 +53,8 @@ Settings are in Settings > Addons > Alchemy Trainer when LibAddonMenu-2.0 is ins
 ## Where the XP values come from
 The base XP per craft is built in (`XpDefaults.lua`), from published community tables checked
 against UESP's per-rank XP totals. It depends only on the solvent, not on the reagents:
-1,500 / 5,000 / 8,000 / 12,000 / 16,000, then 20,000 for every champion tier.
+1,500 / 5,000 / 8,000 / 12,000 / 16,000, then 20,000 for every champion tier. Every value was
+confirmed in game.
 
 Your character's inspiration bonus is read from the game and every value is scaled by it: ESO Plus
 +10%, the Orc racial Craftsman +10%, and the Inspiration Boost champion star +10% per 15 points (up
