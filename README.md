@@ -14,6 +14,8 @@ An Elder Scrolls Online (PC) addon that levels Alchemy to 50 as cheaply as possi
 
 ![The plan window: rank 20 to 50, using only reagents already owned](docs/screenshots/plan.png)
 
+![The alchemy station with the Start levelling button beside Craft](docs/screenshots/station.png)
+
 Part of the Trainer family with [Provisioning Trainer](https://github.com/mounirlamouri/eso-provisioning-trainer);
 they share the `/train` command.
 
