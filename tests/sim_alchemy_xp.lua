@@ -195,4 +195,57 @@ check(logged("Trait discoveries:") ~= nil, "the info window is logged too")
 check(not logged("|c"), "colour codes stripped")
 FAKE.SetBonus(false, 1, 0)
 
+-- 12. The settings panel (LibAddonMenu): one per addon, the shared groups plus "Solvents".
+do
+    eq(FAKE.lam.name, "AlchemyTrainerPanel", "panel registered")
+    eq(FAKE.lam.panel.data.name, "Alchemy Trainer", "under the addon's title")
+    local order = {}
+    local function find(name, list)
+        for _, c in ipairs(list or FAKE.lam.controls) do
+            if c.name == name or c.title == name then return c end
+            if c.controls then local f = find(name, c.controls) if f then return f end end
+        end
+    end
+    for _, c in ipairs(FAKE.lam.controls) do order[#order + 1] = c.name or c.title or c.type end
+    local joined = table.concat(order, "|")
+    check(joined:find("Levelling|", 1, true) and joined:find("Cost|", 1, true), "Levelling and Cost groups")
+    check(joined:find("Solvents|Use potion solvents (waters)|Use poison solvents (oils)|Advanced", 1, true), "Solvents before Advanced")
+    check(FAKE.lam.controls[1].text():find("Inspiration bonus on this character", 1, true), "the bonus line comes first")
+
+    local spend = find("Spend skill points automatically")
+    eq(spend.default, true, "spend points: on by default")
+    spend.setFunc(false) eq(NS.settings.spendPoints, false, "turned off") spend.setFunc(true)
+    eq(find("Start when I open an alchemy station").default, false, "auto start: off by default")
+
+    local owned = find("Value of items I own")
+    eq(owned.getFunc(), 100, "owned items: 100% by default")
+    owned.setFunc(25) near(NS.settings.ownedValue, 0.25, 1e-9, "25% stored as 0.25") owned.setFunc(100)
+    local maxPrice = find("Never use an ingredient more expensive than")
+    eq(maxPrice.getFunc(), "2000", "price limit: 2,000 by default")
+    maxPrice.setFunc("1500") eq(NS.settings.maxUnitPrice, 1500, "price limit changed")
+    maxPrice.setFunc("abc") eq(NS.settings.maxUnitPrice, 1500, "not a number: ignored") maxPrice.setFunc("2000")
+    find("Use poison solvents (oils)").setFunc(false) eq(NS.settings.usePoisons, false, "poisons off") find("Use poison solvents (oils)").setFunc(true)
+    eq(find("Crafts per batch").getFunc(), 50, "batch: 50 by default")
+    eq(find("Stop below this many free bag slots").getFunc(), 3, "free slots: 3 by default")
+
+    -- Price overrides: listed with the market price, removed one by one or all at once.
+    NS.settings.priceOverrides = {}
+    local overridesText = find("Price overrides")
+    check(overridesText.text():find("None set", 1, true), "none set")
+    check(find("Remove").disabled(), "remove greyed out without overrides")
+    say("price 30148 25") say("price 30149 33")
+    CALLBACK_MANAGER:FireCallbacks("LAM-PanelOpened", FAKE.lam.panel)
+    local dropdown = _G["AlchemyTrainerPanelOverrides"]
+    eq(#dropdown.choices, 2, "dropdown lists both overrides")
+    check(overridesText.text():find("(market ", 1, true), "listed with the market price")
+    check(not find("Remove").disabled(), "remove usable")
+    find("Override").setFunc(30148)
+    find("Remove").func()
+    eq(NS.settings.priceOverrides[30148], nil, "removed")
+    eq(NS.settings.priceOverrides[30149], 33, "the other kept")
+    eq(#dropdown.choices, 1, "dropdown updated")
+    find("Clear all overrides").func()
+    eq(next(NS.settings.priceOverrides), nil, "all cleared")
+end
+
 for _, m in ipairs(FAKE.printed) do check(not m:find("Error"), "no error: " .. m) end

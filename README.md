@@ -40,7 +40,8 @@ and says so once after login.
 | `price` | list price overrides; `price <item>` shows the price used and its source; `price <item> <gold>` sets one, `price <item> clear` removes it, `price clear` removes them all |
 | `set [name value]` | settings (no arguments lists them) |
 
-Settings: `spendPoints` (default true), `autoStart`, `ownedValue 0..1`, `batchSize`, `minFreeSlots`,
+Settings are in Settings > Addons > Alchemy Trainer when LibAddonMenu-2.0 is installed, or with
+`set`: `spendPoints` (default true), `autoStart`, `ownedValue 0..1`, `batchSize`, `minFreeSlots`,
 `maxUnitPrice`, `usePotions`, `usePoisons`.
 
 ## Where the XP values come from
@@ -63,12 +64,12 @@ learn it, so the addon never crafts a pair only for its traits.
 
 ## Dependencies
 **LibPrice**, and at least one price addon for it to read: Tamriel Trade Centre, Master Merchant or
-Arkadius Trade Tools. Without prices the plan cannot compare reagents. LibAlchemy is optional: a
-built-in reagent trait table is used without it.
+Arkadius Trade Tools. Without prices the plan cannot compare reagents. Optional: LibAddonMenu-2.0
+(the settings panel), LibAlchemy (a built-in reagent trait table is used without it) and
+LibDebugLogger (a log of what the addon printed).
 
 ## Limits
 - PC only; messages in English (prices and plans work in any language).
-- Settings are chat commands (`/alchtrain set`); there is no settings panel.
 
 ## Development
 The shared code is the [`core/` submodule](https://github.com/mounirlamouri/eso-trainer-core).

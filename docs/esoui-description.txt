@@ -32,18 +32,17 @@ Your inspiration bonus is read from the game and applied: ESO Plus +10%, the Orc
 [*][b]start [rank][/b]: level up at the station (also a keybind). Leaving the station stops it.
 [*][b]info[/b]: your inspiration bonus, XP per solvent, the traits you know, and what the game reports.
 [*][b]price[/b]: list, set or clear price overrides ([i]price <item> <gold>[/i], [i]price <item> clear[/i], [i]price clear[/i]).
-[*][b]set[/b]: settings (spendPoints, autoStart, ownedValue, batchSize, minFreeSlots, maxUnitPrice, usePotions, usePoisons).
+[*][b]set[/b]: settings (spendPoints, autoStart, ownedValue, batchSize, minFreeSlots, maxUnitPrice, usePotions, usePoisons), also in Settings > Addons > Alchemy Trainer.
 [/list]
 
 [size=3][b]Limits[/b][/size]
 [list]
 [*]PC only. Messages are in English; prices and plans work in any language.
-[*]Settings are chat commands; there is no settings panel.
 [/list]
 
 [size=3][b]Dependencies[/b][/size]
 [b]Requires:[/b] [url=https://www.esoui.com/downloads/info2204-LibPrice.html]LibPrice[/url], and at least one price addon for it to read: Tamriel Trade Centre, Master Merchant or Arkadius Trade Tools.
-[b]Optional:[/b] LibAlchemy (a built-in reagent table is used without it), LibDebugLogger (keeps a log of what the addon printed).
+[b]Optional:[/b] [url=https://www.esoui.com/downloads/info7-LibAddonMenu.html]LibAddonMenu-2.0[/url] (the settings panel; without it, use [i]/alchtrain set[/i]), LibAlchemy (a built-in reagent table is used without it), LibDebugLogger (keeps a log of what the addon printed).
 
 [b]AI disclosure:[/b] this addon was written with the help of an AI coding assistant (Claude). I review every change and test it in game.
 
