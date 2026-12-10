@@ -63,8 +63,8 @@ Published on ESOUI 2026-12-09 as 0.1.0 (TradeSkill Mods, id 5194, pending modera
 upload): https://www.esoui.com/downloads/info5194-AlchemyTrainer.html. The page text is
 `docs/esoui-description.txt`; updates go through the "Update Addon/File" form with a new zip from
 `py -3 core/tools/build.py --zip` (bump `## Version` and `## AddOnVersion` first).
-Pushed 2026-12-10, before ESOUI approval (the user's choice): the README already links the ESOUI
-page, which players can open once a moderator approves it.
+0.1.0 was approved by 2026-12-10. 1.0.0 uploaded 2026-12-10 (station button, settings panel, first
+price source, 500g cap; change log in `docs/esoui-changelog-1.0.0.txt`), waiting for a moderator.
 
 ## After 1.0 (decided 2026-12-10)
 A read-only status box at the station, beside the game's window (F stays the only control): during a
@@ -77,8 +77,9 @@ position, a setting to turn it off. Mocked in chat, not built.
 1. Bump `## Version` and `## AddOnVersion` in `AlchemyTrainer.txt`; check `## APIVersion`.
 2. `py -3 tests/run.py`, `py -3 core/tools/check_api.py`, `py -3 core/tools/build.py --zip`.
 3. ESOUI "Upload & Update" > "Update Addon/File": the zip, version, change log; the page text lives
-   in `docs/esoui-description.txt`. The terms checkbox must be really clicked: set by script, its
-   hidden `certify` field stays empty and the form refuses with an alert. Uploads wait for a moderator.
+   in `docs/esoui-description.txt`. The terms checkbox ("I have read, understand, and agree") must be
+   really clicked, on the update form too: unticked or set by script, the form refuses with an alert
+   that blocks the browser tools; ask the user to tick it. Uploads wait for a moderator.
 4. Screenshots (`docs/screenshots/`, also shown in the README; ESOUI takes .png/.jpg/.gif, up to 10):
    the edit form's "Manage Images" opens `imagemgr.php` in a popup outside the browser tool's tabs;
    open it in the tab instead by replacing `window.open` with a navigation before calling
