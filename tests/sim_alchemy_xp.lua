@@ -199,6 +199,7 @@ FAKE.SetBonus(false, 1, 0)
 do
     eq(FAKE.lam.name, "AlchemyTrainerPanel", "panel registered")
     eq(FAKE.lam.panel.data.name, "Alchemy Trainer", "under the addon's title")
+    eq(FAKE.lam.panel.data.author, "test author", "author as the game reports it from the manifest")
     local order = {}
     local function find(name, list)
         for _, c in ipairs(list or FAKE.lam.controls) do

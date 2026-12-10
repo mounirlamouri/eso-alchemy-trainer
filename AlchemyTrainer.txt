@@ -1,5 +1,5 @@
 ## Title: Alchemy Trainer
-## Author: mounir
+## Author: mawneer
 ## Version: 0.1.0
 ## AddOnVersion: 100
 ## APIVersion: 101051
