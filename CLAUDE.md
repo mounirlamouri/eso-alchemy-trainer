@@ -53,7 +53,10 @@ Verified in game (2026-12-01): levelling 20 -> 50, built-in XP, bonus detection,
 automatic and deferred skill points, rank 50 in plans, TTC-first prices, the plan window.
 Verified on a new character (2026-12-08): trait order read right (0 of 152 known), ESO+ detected,
 plan from rank 1, discovery XP (flat 150 base per trait).
-Verified 2026-12-10: Orc and Inspiration Boost bonuses, the settings panel.
+Verified 2026-12-10: Orc and Inspiration Boost bonuses, the settings panel, an unattended run 4 -> 20
+(skill point bought at 10, crafts as planned, XP as built in), spendPoints off (stops at the
+breakpoint), leaving mid-batch (stops with a message), the station button (shown beside Craft, no
+key clash, greyed out at rank 50).
 Optional dependencies, on purpose: LibAlchemy (only for reagents newer than `Data.lua`; the user
 chose to keep it) and LibDebugLogger (logging).
 Published on ESOUI 2026-12-09 as 0.1.0 (TradeSkill Mods, id 5194, pending moderator approval at
