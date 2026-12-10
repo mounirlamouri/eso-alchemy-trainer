@@ -42,7 +42,7 @@ Your inspiration bonus is read from the game and applied: ESO Plus +10%, the Orc
 
 [size=3][b]Dependencies[/b][/size]
 [b]Requires:[/b] [url=https://www.esoui.com/downloads/info2204-LibPrice.html]LibPrice[/url], and at least one price addon for it to read: Tamriel Trade Centre, Master Merchant or Arkadius Trade Tools.
-[b]Optional:[/b] [url=https://www.esoui.com/downloads/info7-LibAddonMenu.html]LibAddonMenu-2.0[/url] (the settings panel; without it, use [i]/alchtrain set[/i]), LibAlchemy (a built-in reagent table is used without it), LibDebugLogger (keeps a log of what the addon printed).
+[b]Optional:[/b] [url=https://www.esoui.com/downloads/info7-LibAddonMenu.html]LibAddonMenu-2.0[/url] (the settings panel; without it, use [i]/alchtrain set[/i]), [url=https://www.esoui.com/downloads/info2618-LibAlchemy.html]LibAlchemy[/url] (a built-in reagent table is used without it), [url=https://www.esoui.com/downloads/info2275-LibDebugLogger.html]LibDebugLogger[/url] (keeps a log of what the addon printed).
 
 [b]AI disclosure:[/b] this addon was written with the help of an AI coding assistant (Claude). I review every change and test it in game.
 
