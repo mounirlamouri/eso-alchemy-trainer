@@ -12,6 +12,8 @@ An Elder Scrolls Online (PC) addon that levels Alchemy to 50 as cheaply as possi
 - **Uses your own stock first.** Owned reagents are valued at market price by default, so rare ones
   are not burned; `set ownedValue 0` treats them as free.
 
+![The plan window: rank 20 to 50, using only reagents already owned](docs/screenshots/plan.png)
+
 Part of the Trainer family with [Provisioning Trainer](https://github.com/mounirlamouri/eso-provisioning-trainer);
 they share the `/train` command.
 
